@@ -1,6 +1,7 @@
 import { html } from 'lit-html';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 const P = {
+  board: '<rect x="4" y="5" width="24" height="17" rx="2.5"/><path d="M11 22l-3 6M21 22l3 6M9.500 10.500h5v4h-5zM18 10.500h4.500M18 15h4.500"/>',
   dem: '<circle cx="16" cy="10" r="5"/><path d="M6 27c0-6 4.5-9 10-9s10 3 10 9"/>',
   rep: '<path d="M4 16h8M12 16C18 16 17 6 27 6M12 16h15M12 16c6 0 5 10 15 10"/><circle cx="12" cy="16" r="2.5" fill="currentColor"/>',
   vm: '<rect x="5" y="5" width="22" height="9" rx="2.5"/><rect x="5" y="18" width="22" height="9" rx="2.5"/><path d="M10 9.5h.01M10 22.5h.01M16 9.5h6M16 22.5h6"/>',

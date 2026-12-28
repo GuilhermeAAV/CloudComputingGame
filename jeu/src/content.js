@@ -4,6 +4,7 @@
 
 import { CARDS4, GOALS4, NOTES4, SHOP4, STORY4 } from './content4.js';
 import { CARDS5, GOALS5, NOTES5, SHOP5, STORY5 } from './content5.js';
+import { CARDS6, GOALS6, NOTES6, SHOP6, STORY6 } from './content6.js';
 import { CARDS3, GOALS3, NOTES3, SHOP3, STORY3 } from './content3.js';
 import { CARDS2, GOALS2, NOTES2, SHOP2, STORY2 } from './content2.js';
 
@@ -163,7 +164,7 @@ const SHOP1 = [
 
 // Tous les chapitres réunis. « ch » : le chapitre, ou celui où l'achat arrivera.
 const tag = (l, ch) => l.map(x => ({ ch, ...x }));
-export const GOALS = { ...GOALS1, ...GOALS2, ...GOALS3, ...GOALS4, ...GOALS5 }, CARDS = { ...CARDS1, ...CARDS2, ...CARDS3, ...CARDS4, ...CARDS5 };
-export const STORY = [...tag(STORY1, 1), ...tag(STORY2, 2), ...tag(STORY3, 3), ...tag(STORY4, 4), ...tag(STORY5, 5)], NOTES = [...tag(NOTES1, 1), ...tag(NOTES2, 2), ...tag(NOTES3, 3), ...tag(NOTES4, 4), ...tag(NOTES5, 5)];
-export const SHOP = [...tag(SHOP1, 1), ...tag(SHOP2, 2), ...tag(SHOP3, 3), ...tag(SHOP4, 4), ...tag(SHOP5, 5)];
+export const GOALS = { ...GOALS1, ...GOALS2, ...GOALS3, ...GOALS4, ...GOALS5, ...GOALS6 }, CARDS = { ...CARDS1, ...CARDS2, ...CARDS3, ...CARDS4, ...CARDS5, ...CARDS6 };
+export const STORY = [...tag(STORY1, 1), ...tag(STORY2, 2), ...tag(STORY3, 3), ...tag(STORY4, 4), ...tag(STORY5, 5), ...tag(STORY6, 6)], NOTES = [...tag(NOTES1, 1), ...tag(NOTES2, 2), ...tag(NOTES3, 3), ...tag(NOTES4, 4), ...tag(NOTES5, 5), ...tag(NOTES6, 6)];
+export const SHOP = [...tag(SHOP1, 1), ...tag(SHOP2, 2), ...tag(SHOP3, 3), ...tag(SHOP4, 4), ...tag(SHOP5, 5), ...tag(SHOP6, 6)];
 export const LATER = []; // les achats annoncés pour un chapitre à venir

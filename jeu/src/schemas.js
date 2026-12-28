@@ -135,6 +135,33 @@ export const SCH = {
   transaction5: { c: [
     { t: 'Deux gestes séparés', r: [z('Léa 100, Sam 20'), ['bad', 'Léa 80, Sam 20 : il manque 20 €'], a('Léa 80, Sam 40')] },
     { t: 'Une transaction', r: [z('Léa 100, Sam 20'), ar('tout d’un coup, ou rien'), a('Léa 80, Sam 40')] }] },
+  coord: { c: [
+    { t: 'Un seul maître', r: [a('Maître'), ar('donne le travail'), row(o('Worker'), o('Worker'))], p: 'Simple, mais s’il tombe, tout s’arrête' },
+    { t: 'Un maître et un remplaçant', r: [row(a('Maître'), z('Remplaçant')), ar('se surveillent'), row(o('Worker'), o('Worker'))], p: 'Deux maîtres si le câble est coupé' },
+    { t: 'Un service de coordination', r: [w('Service commun'), ar('dit qui est maître'), row(a('Maître'), z('Remplaçant')), row(o('Worker'), o('Worker'))], p: 'Tout le monde lit la même information' }] },
+  znodes: { c: [{ r: [w('/ : la racine'), row(a('/chef : « Chef A »'), box('/ouvriers', o('ouvrier-1'), o('ouvrier-2'), o('ouvrier-3')), box('/verrou', h('verrou-04'), h('verrou-05')))] }], n: 'Les notes sont rangées comme des dossiers. Une note peut en contenir d’autres.' },
+  ephemere: { c: [
+    { t: 'Il répond', r: [o('Chef A : « je suis là »'), a('/chef : « Chef A »')], p: 'La note reste' },
+    { t: 'Il se tait', r: [['bad', 'Chef A : …'], z('/chef : effacée')], p: 'Après quatre secondes' },
+    { t: 'La place est libre', r: [o('Chef B : « c’est moi »'), a('/chef : « Chef B »')], p: 'Le premier qui écrit gagne' }] },
+  election: { c: [{ r: [row(o('Chef A : crée /chef'), o('Chef B : crée /chef')), ar('le tableau les traite l’un après l’autre'), row(a('Chef A : accepté'), ['bad', 'Chef B : la note existe déjà'])] }], n: 'Le Chef B surveille la note, et réessaiera quand elle disparaîtra.' },
+  groupe: { c: [
+    { t: 'Trois ouvriers', r: [box('/ouvriers', a('ouvrier-1'), a('ouvrier-2'), a('ouvrier-3'))] },
+    { t: 'L’ouvrier 2 tombe', r: [box('/ouvriers', a('ouvrier-1'), z('effacée'), a('ouvrier-3'))] },
+    { t: 'Un nouveau arrive', r: [box('/ouvriers', a('ouvrier-1'), a('ouvrier-3'), o('ouvrier-4'))] }], n: 'La liste des notes, c’est la liste des présents.' },
+  watch6: { c: [
+    { t: 'Demander sans arrêt', r: [z('Du neuf ? Non.'), z('Du neuf ? Non.'), z('Du neuf ? Non.'), a('Du neuf ? Oui !')], p: 'Beaucoup de questions pour rien' },
+    { t: 'Surveiller', r: [o('Lire et poser une sonnette'), ar('rien, tant que rien ne change'), a('« Ça a changé »'), o('Relire et reposer la sonnette')], p: 'Un message, au bon moment' }] },
+  ensemble6: { c: [
+    { t: 'Écrire', r: [w('Machine'), a('Leader'), ar('attend une majorité'), row(o('Follower : d’accord'), z('Follower'))], p: 'Deux accords sur trois suffisent' },
+    { t: 'Lire', r: [w('Machine'), ar('un seul serveur répond'), row(z('Leader'), a('Follower'), z('Follower'))], p: 'Rapide, mais parfois en retard' }] },
+  filev6: { c: [
+    { t: 'Un seul verrou', r: [a('/verrou est libéré'), ar('tout le monde est réveillé'), row(o('Un gagne'), ['bad', 'Pour rien'], ['bad', 'Pour rien'])] },
+    { t: 'Des numéros', r: [a('verrou-04 a fini'), ar('réveille le suivant'), row(o('verrou-05'), z('verrou-06'), z('verrou-07'))], p: 'Chacun surveille le numéro devant lui' }] },
+  pret6: { c: [
+    { t: '1. Effacer « prêt »', r: [z('prêt : effacée'), o('Prix : 3, 3, 3')], p: 'Plus personne ne lit' },
+    { t: '2. Changer les prix', r: [z('prêt : effacée'), row(a('4'), a('4'), o('3'))], p: 'À moitié changés, mais personne ne les voit' },
+    { t: '3. Recréer « prêt »', r: [a('prêt'), a('Prix : 4, 4, 4')], p: 'Tout le monde peut lire' }] },
 };
 const node = x => (Array.isArray(x) ? html`<div class="sc k-${x[0]}">${x[1]}</div>` : x.row ? html`<div class="sr">${x.row.map(node)}</div>` : x.box ? html`<div class="sb"><small>${x.box}</small>${x.in.map(node)}</div>` : html`<div class="sa">${x.ar}</div>`);
 export const schema = (k, on) => { const s = SCH[k]; return s ? html`<figure class="sch">

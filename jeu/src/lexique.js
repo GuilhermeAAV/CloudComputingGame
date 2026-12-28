@@ -188,6 +188,19 @@ export const LEX = {
   vecteur: { t: 'Vecteur de versions', m: ['vecteurs de versions', 'vecteur de versions'], d: 'Un compteur par centre, collé à une donnée. Il dit combien d’écritures de chaque centre elle a déjà vues.' },
   crdt: { t: 'CRDT', m: ['CRDT'], d: 'Une donnée construite pour que deux versions puissent toujours être réunies, avec le même résultat partout.' },
   deuxpc: { t: 'Validation en deux phases (2PC)', m: ['2PC'], d: 'D’abord, on demande à chaque machine si elle est prête. Ensuite, si toutes ont dit oui, on valide partout. Sinon, on annule partout.' },
+  zookeeper: { t: 'ZooKeeper', m: ['Apache ZooKeeper', 'ZooKeeper'], d: 'Un service qui aide des machines à se mettre d’accord. Elles y écrivent et y lisent de petites notes, comme sur un tableau d’affichage.', e: 'C’est ton « Tableau ».' },
+  znode: { t: 'Znode', m: ['znodes', 'znode'], d: 'Une note sur le tableau de ZooKeeper. Elle a un chemin, comme un dossier, et peut contenir un petit texte.', e: '« chef », « verrou » et « prêt » sont des znodes.' },
+  ephemerez: { t: 'Note éphémère', m: ['notes éphémères', 'note éphémère', 'znode éphémère', 'znodes éphémères'], d: 'Une note que ZooKeeper efface tout seul quand la machine qui l’a créée ne répond plus.' },
+  sessionz: { t: 'Session ZooKeeper', m: ['keep-alive'], d: 'Le lien entre une machine et ZooKeeper. Elle l’entretient en envoyant régulièrement un petit message, « je suis là » (keep-alive). Si elle se tait trop longtemps, le lien est rompu.' },
+  watchz: { t: 'Watch (surveillance)', m: ['watches', 'watch'], d: 'Une demande à ZooKeeper : « préviens-moi si cette note change ». Elle ne sert qu’une fois.' },
+  election: { t: 'Élection', m: ['élections', 'élection'], d: 'La façon dont des machines choisissent l’une d’entre elles comme chef, sans aide humaine.' },
+  leader: { t: 'Leader', m: ['leader'], d: 'Dans un groupe de serveurs, celui par qui passent toutes les écritures. S’il tombe, les autres en choisissent un nouveau.', e: 'Attention à ne pas confondre : le leader dirige les serveurs du tableau, le chef dirige tes ouvriers.' },
+  follower: { t: 'Follower', m: ['followers', 'follower'], d: 'Un serveur ZooKeeper qui n’est pas le leader. Il garde une copie des notes et répond aux lectures.' },
+  verrouz: { t: 'Verrou (lock)', m: ['verrous', 'verrou'], d: 'Une règle qui laisse une seule machine à la fois toucher à quelque chose de partagé.', e: 'Tes ouvriers en prennent un avant d’écrire dans les comptes.' },
+  troupeau: { t: 'Effet de troupeau', m: ['effet de troupeau'], d: 'Beaucoup de machines sont réveillées en même temps, alors qu’une seule peut avancer. Les autres ont travaillé pour rien.' },
+  fifo: { t: 'FIFO', m: ['FIFO'], d: 'Premier arrivé, premier servi (first in, first out). Comme une file à la caisse.' },
+  hadoop: { t: 'Hadoop', m: ['Hadoop'], d: 'Un ensemble de programmes pour faire de très gros calculs sur beaucoup de machines à la fois.' },
+  workerz: { t: 'Worker et maître', m: ['workers'], d: 'Le maître (master) distribue le travail. Les workers le font.', e: 'Chez toi, ce sont le chef et les ouvriers.' },
 };
 
 const byForm = new Map(); for (const [k, x] of Object.entries(LEX)) for (const f of x.m) byForm.set(f.toLowerCase(), k);
