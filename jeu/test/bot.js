@@ -31,3 +31,8 @@ export function play({ seed = 1, max = 3600, react = 1, smart = true, until = 'f
   }
   return { s, log };
 }
+
+// Ouvrir la ligne d'un chapitre : attendre d'avoir l'argent, payer, commencer.
+export function open(s, n) { const t0 = s.t; while (E.nextLine(s) && !s.emp.auto && !E.launch(s)) { E.tick(s, 0.05); s.cards = []; if (s.t - t0 > 400) throw Error('ligne trop chère ' + n); } E['start' + n](s); }
+// Pour tester un chapitre seul : les projets se lancent tout seuls, gratuitement.
+export const auto = s => { s.emp.auto = 1; return s; };

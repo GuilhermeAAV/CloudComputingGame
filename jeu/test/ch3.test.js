@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { auto } from './bot.js';
 import * as E from '../src/engine.js';
 import { play3 } from './bot3.js';
 
-const START = JSON.parse(readFileSync(new URL('../src/depart3.json', import.meta.url)));
+const START = auto(JSON.parse(readFileSync(new URL('../src/depart3.json', import.meta.url))));
 const at = (until, seed = 1) => { const { s } = play3({ until, seed, from: { ...START, seed } }); s.cards = []; assert.equal(E.STEPS[s.step].id, until); return s; };
 const run = (s, secs, f) => { for (let i = 0; i < secs * 20; i++) { E.tick(s, 0.05); f?.(); } };
-const rich = s => { s.money = 1e5; return s; };
+const rich = s => { s.money = 1e9; return s; };
 
 test('le chapitre 3 se termine, avec des joueurs rapides ou lents', () => {
-  for (const [seed, react] of [[1, 1], [2, 1.6], [3, 2.5], [4, 1.2], [5, 4]]) { const { s, t } = play3({ seed, react, from: { ...START, seed } }); assert.equal(E.STEPS[s.step].id, 'fin3', `graine ${seed}`); assert.ok(t > 7 * 60 && t < 40 * 60, `durée ${t / 60}`); assert.ok(s.money >= 0); }
+  for (const [seed, react] of [[1, 1], [2, 1.6], [3, 2.5], [4, 1.2], [5, 4]]) { const { s, t } = play3({ seed, react, from: { ...START, seed } }); assert.equal(E.STEPS[s.step].id, 'fin3', `graine ${seed}`); assert.ok(t > 4 * 60 && t < 40 * 60, `durée ${t / 60}`); assert.ok(s.money >= 0); }
 });
 test('la partie toute prête est valide', () => { assert.equal(START.v, 1); assert.equal(E.STEPS[START.step].id, 'fin2'); assert.ok(START.c2 && !START.c3); });
 test('sans achat, chaque problème finit par se montrer, et l’achat attend ce moment', () => {

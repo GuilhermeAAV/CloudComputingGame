@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { auto } from './bot.js';
 import * as E from '../src/engine.js';
 import { CARDS, GOALS, NOTES, STORY } from '../src/content.js';
 import { play6 } from './bot6.js';
 
-const fin5 = JSON.parse(readFileSync(new URL('../src/depart6.json', import.meta.url)));
+const fin5 = auto(JSON.parse(readFileSync(new URL('../src/depart6.json', import.meta.url))));
 const go = (s, sec, f) => { for (let i = 0; i < sec * 20; i++) { E.tick(s, 0.05); s.cards = []; f?.(s); } return s; };
 const at = (() => { const M = {}; return id => structuredClone(M[id] ??= play6({ from: fin5, until: id }).s); })();
 const free = s => { s.c6.t2 = -1e6; s.c6.ev = 1e9; return s; }; // rester à cette étape, sans panne automatique
@@ -22,7 +23,7 @@ test('chaque étape a un objectif, chaque achat a une carte de problème puis de
 });
 test('sans rien acheter, le problème de chaque étape apparaît vraiment, et l’achat attend de l’avoir vu', () => {
   const real = { plusdechef: 'tard', doublon: 'double', fantome: 'tard', absent: 'perdu', sonde: 'plein', tabmort: 'tard', melange: 'melange', troupe: 'vain', moitie: 'prix' };
-  for (const k in E.ITEMS6) for (const seed of [0, 50, 100, 150]) { const I = E.ITEMS6[k], s = at(I.at); s.seed += seed; s.money = 9000; const a = n(s, real[I.wait]); assert.ok(!E.buy(s, k), `${k} trop tôt`); let i = 0; for (; i < 60 * 20 && !s.seen[I.wait]; i++) { E.tick(s, 0.05); s.cards = []; } assert.ok(s.seen[I.wait], I.wait); assert.ok(n(s, real[I.wait]) > a, `${I.wait} : rien ne s’est passé à l’écran`); assert.ok(E.buy(s, k), k); }
+  for (const k in E.ITEMS6) for (const seed of [0, 50, 100, 150]) { const I = E.ITEMS6[k], s = at(I.at); s.seed += seed; s.money = 1e9; const a = n(s, real[I.wait]); assert.ok(!E.buy(s, k), `${k} trop tôt`); let i = 0; for (; i < 60 * 20 && !s.seen[I.wait]; i++) { E.tick(s, 0.05); s.cards = []; } assert.ok(s.seen[I.wait], I.wait); assert.ok(n(s, real[I.wait]) > a, `${I.wait} : rien ne s’est passé à l’écran`); assert.ok(E.buy(s, k), k); }
 });
 test('câble coupé : deux chefs sans tableau, jamais deux avec', () => {
   const s = free(at('deuxchefs')); s.c6.cut = 20; let two = 0; go(s, 15, s => { if (E.leaders(s).length > 1) two++; }); assert.ok(two > 100);
@@ -47,12 +48,12 @@ test('avec le verrou, les comptes ne sont plus jamais mélangés', () => {
 });
 test('file numérotée : personne n’est réveillé pour rien, l’ordre est respecté, une panne ne bloque pas', () => {
   const a = free(at('troupeau')), v = n(a, 'vain'); go(a, 30); assert.ok(n(a, 'vain') - v > 10);
-  const s = at('troupeau'); s.money = 9000; s.seen.troupe = 1; assert.ok(E.buy(s, 'filev')); free(s); let last = 0, turns = 0; const w = n(s, 'vain');
+  const s = at('troupeau'); s.money = 1e9; s.seen.troupe = 1; assert.ok(E.buy(s, 'filev')); free(s); let last = 0, turns = 0; const w = n(s, 'vain');
   const look = s => { const h = s.c6.b.lock.h; if (h && h.n !== last) { assert.ok(h.n > last, `${h.n} après ${last}`); last = h.n; turns++; } assert.ok(s.c6.bill.length <= 1); };
   go(s, 40, look); s.c6.nodes.w0.down = 15; s.c6.nodes.w2.down = 15; go(s, 40, look); assert.equal(n(s, 'vain'), w); assert.ok(turns > 25, `${turns} tours`);
 });
 test('la note « prêt » : plus aucun prix lu à moitié changé, même après une panne du tableau', () => {
-  const run = (p, crash) => { const s = free(at('prix6')); if (p) { s.money = 9000; s.seen.moitie = 1; assert.ok(E.buy(s, 'pret')); free(s); } const a = n(s, 'prix'), v = s.c6.cfg.v; go(s, 20); if (crash) { s.c6.b.dn = [6, 6, 0]; } go(s, 40); assert.ok(s.c6.cfg.v > v + 2); return n(s, 'prix') - a; };
+  const run = (p, crash) => { const s = free(at('prix6')); if (p) { s.money = 1e9; s.seen.moitie = 1; assert.ok(E.buy(s, 'pret')); free(s); } const a = n(s, 'prix'), v = s.c6.cfg.v; go(s, 20); if (crash) { s.c6.b.dn = [6, 6, 0]; } go(s, 40); assert.ok(s.c6.cfg.v > v + 2); return n(s, 'prix') - a; };
   assert.ok(run(0) > 3); assert.equal(run(1), 0); assert.equal(run(1, 1), 0);
 });
 test('ateliers : les réponses sont justes', () => {

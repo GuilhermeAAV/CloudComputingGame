@@ -1,10 +1,11 @@
 // Chapitre 4 : l'élasticité et l'énergie. La demande suit les heures de la journée, les VM doivent suivre la demande.
 // Tout l'état tient dans s.c4 (JSON). Huit places pour des VM (v0 à v7) ; plus tard, deux places par serveur.
+import { K } from './empire.js';
 import { card, cost, note, rnd } from './core.js';
 import { mk, net, ready } from './net.js';
 
 export const MAX_VM = 8, FINAL_TIME = 90, VM_CAP = 1.1, SLO = 5, WATTS = 272;
-const DAY = 90, BOOT = 6, WORK = 1 / VM_CAP, GAIN = 1.5, RENT = 45, SPOT = 15, QV = 4;
+const DAY = 90, BOOT = 6, WORK = 1 / VM_CAP, GAIN = 1.5 * K[4], RENT = 45 * K[4], SPOT = 15 * K[4], QV = 4;
 export const STEPS4 = [
   { id: 'vague', done: s => s.seen.pic && s.c4 && up4(s).length >= 5 },
   { id: 'nuit', done: s => s.seen.nuit && vms(s).length <= 2 },
@@ -172,7 +173,7 @@ export function tick4(s, dt) {
   if (s.has.combo) for (const k of up4(s)) { const n = c.nodes[k]; if (n.n < 2 && n.q.length >= 3) { n.n = n.up = 2; n.bo = 7; } else if (n.bo > 0 && (n.bo -= dt) <= 0) { if (n.q.length > 1) n.bo = 2; else { n.n = n.up = 1; n.bo = 0; } } }
   if (s.has.conso && (c.mt = (c.mt || 0) - dt) <= 0) { c.mt = 1.8; const one = RACKS.filter(i => inRack(s, i).length === 1 && !c.nodes[inRack(s, i)[0]].out); if (one.length > 1) { const a = inRack(s, one.at(-1))[0], b = [slots[2 * one[0]], slots[2 * one[0] + 1]].find(k => !c.nodes[k]); if (c.nodes[a].up) migrate(s, a, b); } }
   for (const k of vms(s)) if (!c.own) cost(s, 'vms', priceVM(s, k) * dt / 60);
-  if (c.own) { const w = power4(s); cost(s, 'watt', w * 0.2 * dt / 60); if (r?.on) r.en += w * dt; }
+  if (c.own) { const w = power4(s); cost(s, 'watt', w * 0.2 * K[4] * dt / 60); if (r?.on) r.en += w * dt; }
   if ((c.st = (c.st || 0) - dt) <= 0) { c.st += 1; c.hs.push([+d.toFixed(2), +cap4(s).toFixed(2), c.ds]); c.ds = 0; if (c.hs.length > 90) c.hs.shift(); }
   story(s, T);
   if (r?.on && (r.t += dt) >= FINAL_TIME) { r.on = false; r.rate = r.lost / Math.max(1, r.n) * 100; r.w = Math.round(r.en / FINAL_TIME); r.won = r.rate <= SLO && r.w <= WATTS; if (!r.won) { const k = r.rate > SLO ? 'finaleperdue' : 'finalechere'; delete s.seen[k]; card(s, k); } }

@@ -7,11 +7,21 @@ import { ITEMS3, STEPS3, buy3, enter3, tick3 } from './ch3.js';
 import { ITEMS4, STEPS4, buy4, enter4, tick4 } from './ch4.js';
 import { ITEMS5, STEPS5, buy5, enter5, tick5 } from './ch5.js';
 import { ITEMS6, STEPS6, buy6, enter6, tick6 } from './ch6.js';
+import { ITEMS7, STEPS7, buy7, enter7, tick7 } from './ch7.js';
+import { ITEMS8, STEPS8, buy8, enter8, tick8 } from './ch8.js';
+import { ITEMS9, STEPS9, buy9, enter9, tick9 } from './ch9.js';
+import { ITEMS10, STEPS10, buy10, enter10, tick10 } from './ch10.js';
+import { K, fresh, grown, lostNow, nice, tickEmp, trouble, wire } from './empire.js';
+export * from './empire.js';
 export * from './ch2.js';
 export * from './ch3.js';
 export * from './ch4.js';
 export * from './ch5.js';
 export * from './ch6.js';
+export * from './ch7.js';
+export * from './ch8.js';
+export * from './ch9.js';
+export * from './ch10.js';
 
 export const SVC = {
   courses: { n: 'Courses', w: 0.8 },
@@ -76,13 +86,14 @@ const STEPS1 = [
   { id: 'match', rate: 0.95, done: s => s.match?.won },
   { id: 'fin', rate: 0.95, done: s => s.ch === 2 },
 ];
-export const STEPS = [...STEPS1, ...[...STEPS2, ...STEPS3, ...STEPS4, ...STEPS5, ...STEPS6].map(x => ({ rate: 0.95, ...x }))];
+export const STEPS = [...STEPS1, ...[...STEPS2, ...STEPS3, ...STEPS4, ...STEPS5, ...STEPS6, ...STEPS7, ...STEPS8, ...STEPS9, ...STEPS10].map(x => ({ rate: 0.95, ...x }))];
 export const stepIndex = id => STEPS.findIndex(x => x.id === id);
-const later = (I, ch) => Object.fromEntries(Object.entries(I).map(([k, x]) => [k, { ...x, ch, from: stepIndex(x.at) }]));
-export const ITEMS = { ...ITEMS1, ...later(ITEMS2, 2), ...later(ITEMS3, 3), ...later(ITEMS4, 4), ...later(ITEMS5, 5), ...later(ITEMS6, 6) };
+const later = (I, ch) => Object.fromEntries(Object.entries(I).map(([k, x]) => [k, { ...x, ch, price: K[ch] === 1 ? x.price : s => nice(x.price(s) * K[ch]), from: stepIndex(x.at) }]));
+export const ITEMS = { ...ITEMS1, ...later(ITEMS2, 2), ...later(ITEMS3, 3), ...later(ITEMS4, 4), ...later(ITEMS5, 5), ...later(ITEMS6, 6), ...later(ITEMS7, 7), ...later(ITEMS8, 8), ...later(ITEMS9, 9), ...later(ITEMS10, 10) };
 // Les chapitres : première et dernière étape.
-export const PARTS = [{ n: 1, a: 0, z: STEPS1.length - 1 }, { n: 2, a: STEPS1.length, z: stepIndex('fin2') }, { n: 3, a: stepIndex('fin2') + 1, z: stepIndex('fin3') }, { n: 4, a: stepIndex('fin3') + 1, z: stepIndex('fin4') }, { n: 5, a: stepIndex('fin4') + 1, z: stepIndex('fin5') }, { n: 6, a: stepIndex('fin5') + 1, z: stepIndex('fin6') }];
+export const PARTS = [{ n: 1, a: 0, z: STEPS1.length - 1 }, { n: 2, a: STEPS1.length, z: stepIndex('fin2') }, { n: 3, a: stepIndex('fin2') + 1, z: stepIndex('fin3') }, { n: 4, a: stepIndex('fin3') + 1, z: stepIndex('fin4') }, { n: 5, a: stepIndex('fin4') + 1, z: stepIndex('fin5') }, { n: 6, a: stepIndex('fin5') + 1, z: stepIndex('fin6') }, { n: 7, a: stepIndex('fin6') + 1, z: stepIndex('fin7') }, { n: 8, a: stepIndex('fin7') + 1, z: stepIndex('fin8') }, { n: 9, a: stepIndex('fin8') + 1, z: stepIndex('fin9') }, { n: 10, a: stepIndex('fin9') + 1, z: stepIndex('fin10') }];
 export const part = i => PARTS.find(p => i <= p.z);
+wire(STEPS, ITEMS, part);
 
 export function newGame(seed = (Math.random() * 1e9) | 0) {
   const s = {
@@ -90,7 +101,7 @@ export function newGame(seed = (Math.random() * 1e9) | 0) {
     taxis: [], engine: 0, req: [], tasks: [], recent: [], pops: [], machines: [], rr: {},
     has: {}, gen: 0, orch: null, want: { courses: 2, pay: 1, sms: 1 },
     leak: { t: 1e9, m: null, p: 0 }, fail: null, match: null, seen: {}, cards: ['bienvenue'], log: [],
-    fin: { in: 0, srv: 0, sto: 0, net: 0, elec: 0 }, hist: [], sched: 0,
+    fin: { in: 0, srv: 0, sto: 0, net: 0, elec: 0 }, hist: [], sched: 0, emp: fresh(), hold: 0,
   };
   addTaxi(s);
   return s;
@@ -100,7 +111,7 @@ const addTaxi = s => s.taxis.push({ id: s.nid++, ride: null });
 export const day = s => 1 + Math.floor((s.t + 30) / 90);
 // Recettes et dépenses par minute, d'après les 30 dernières secondes.
 const add = (s, ...k) => k.reduce((a, x) => a + (s.fin[x] || 0), 0) * 2;
-export const flows = s => [add(s, 'in', 'liv', 'com', 'app', 'rsv', 'equ'), add(s, 'srv', 'sto', 'net', 'elec', 'paas', 'fn', 'rem', 'base', 'vms', 'watt', 'ctr', 'zkp')];
+export const flows = s => [add(s, 'in', 'liv', 'com', 'app', 'rsv', 'equ', 'rap', 'dir', 'loc', 'hop', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'), add(s, 'srv', 'sto', 'net', 'elec', 'paas', 'fn', 'rem', 'base', 'vms', 'watt', 'ctr', 'zkp', 'cal', 'spk', 'hot9', 'rmb', 'hot10', 'vol')];
 
 /* ---------- lecture de l'état ---------- */
 export const machine = (s, id) => s.machines.find(m => m.id === id);
@@ -135,12 +146,20 @@ export const vmBoot = s => (s.has.image ? 8 : 25);
 
 export function buy(s, k, arg = {}) {
   if (!canBuy(s, k)) return false;
+  const lost = lostNow(s); if (!buy1(s, k, arg)) return false;
+  if (s.emp && lost && !trouble(s)) s.emp.back = { c: s.cards.at(-1) || null, v: Math.round(lost) }; return true; // le problème est réglé : la ligne repart
+}
+function buy1(s, k, arg) {
   const p = ITEMS[k].price(s), m = arg.m && machine(s, arg.m);
   if (ITEMS[k].ch === 2) { if (!buy2(s, k)) return false; }
   else if (ITEMS[k].ch === 3) { if (!buy3(s, k)) return false; }
   else if (ITEMS[k].ch === 4) { if (!buy4(s, k)) return false; }
   else if (ITEMS[k].ch === 5) { if (!buy5(s, k)) return false; }
   else if (ITEMS[k].ch === 6) { if (!buy6(s, k)) return false; }
+  else if (ITEMS[k].ch === 7) { if (!buy7(s, k)) return false; }
+  else if (ITEMS[k].ch === 8) { if (!buy8(s, k)) return false; }
+  else if (ITEMS[k].ch === 9) { if (!buy9(s, k)) return false; }
+  else if (ITEMS[k].ch === 10) { if (!buy10(s, k)) return false; }
   else if (k === 'taxi') addTaxi(s);
   else if (k === 'engine') s.engine++;
   else if (k === 'server') { s.has.server = 1; addMachine(s, { srv: true, own: true, ram: 8, svcs: [svc('courses')] }); card(s, 'serveur'); }
@@ -258,11 +277,12 @@ export function tick(s, dt) {
     if (!t.ride) { const r = s.req.find(r => r.st === 'taxi'); if (r) ride(s, t, r); }
   }
   s.req = s.req.filter(r => r.st !== 'gone'); s.pops = s.pops.filter(p => s.t - p.t < 1.4);
-  if (s.c2) tick2(s, dt); if (s.c3) tick3(s, dt); if (s.c4) tick4(s, dt); if (s.c5) tick5(s, dt); if (s.c6) tick6(s, dt);
+  tickEmp(s, dt); if (s.c2) tick2(s, dt); if (s.c3) tick3(s, dt); if (s.c4) tick4(s, dt); if (s.c5) tick5(s, dt); if (s.c6) tick6(s, dt); if (s.c7) tick7(s, dt); if (s.c8) tick8(s, dt); if (s.c9) tick9(s, dt); if (s.c10) tick10(s, dt);
   leakTick(s, dt); failTick(s, dt); if (manages(s)) schedule(s, dt); matchTick(s, dt);
   if (s.has.hv && s.gen === 1 && s.machines.some(saturated)) card(s, 'lent');
   if (s.has.hv && s.gen > 1 && !s.has.cloud && STEPS[s.step].id === 'cloud' && s.machines.some(saturated)) card(s, 'plein');
-  while (STEPS[s.step].done(s)) { s.step++; s.stepT = s.t; const id = STEPS[s.step].id; if (id === 'match') card(s, 'match'); if (id === 'fin') card(s, 'fin'); if (id === 'serveur') card(s, 'debordement'); if (id === 'conteneurs') card(s, 'gaspillage'); if (s.c2) enter2(s, id); if (s.c3) enter3(s, id); if (s.c4) enter4(s, id); if (s.c5) enter5(s, id); if (s.c6) enter6(s, id); s.newStep = 1; }
+  // Une étape réussie le reste, même si on attend le prochain projet pour passer à la suite.
+  while (s.hold || STEPS[s.step].done(s)) { if (!grown(s)) { s.hold = 1; break; } s.hold = 0; s.step++; s.stepT = s.t; const id = STEPS[s.step].id; if (id === 'match') card(s, 'match'); if (id === 'fin') card(s, 'fin'); if (id === 'serveur') card(s, 'debordement'); if (id === 'conteneurs') card(s, 'gaspillage'); if (s.c2) enter2(s, id); if (s.c3) enter3(s, id); if (s.c4) enter4(s, id); if (s.c5) enter5(s, id); if (s.c6) enter6(s, id); if (s.c7) enter7(s, id); if (s.c8) enter8(s, id); if (s.c9) enter9(s, id); if (s.c10) enter10(s, id); s.newStep = 1; }
 }
 // La fuite de mémoire des paiements : le même bug revient, et chaque technologie le contient mieux.
 function leakTick(s, dt) {

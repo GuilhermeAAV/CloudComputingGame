@@ -5,6 +5,10 @@
 import { CARDS4, GOALS4, NOTES4, SHOP4, STORY4 } from './content4.js';
 import { CARDS5, GOALS5, NOTES5, SHOP5, STORY5 } from './content5.js';
 import { CARDS6, GOALS6, NOTES6, SHOP6, STORY6 } from './content6.js';
+import { CARDS7, GOALS7, NOTES7, SHOP7, STORY7 } from './content7.js';
+import { CARDS8, GOALS8, NOTES8, SHOP8, STORY8 } from './content8.js';
+import { CARDS9, GOALS9, NOTES9, SHOP9, STORY9 } from './content9.js';
+import { CARDS10, GOALS10, NOTES10, SHOP10, STORY10 } from './content10.js';
 import { CARDS3, GOALS3, NOTES3, SHOP3, STORY3 } from './content3.js';
 import { CARDS2, GOALS2, NOTES2, SHOP2, STORY2 } from './content2.js';
 
@@ -164,9 +168,9 @@ const SHOP1 = [
 
 // Tous les chapitres réunis. « ch » : le chapitre, ou celui où l'achat arrivera.
 const tag = (l, ch) => l.map(x => ({ ch, ...x }));
-export const GOALS = { ...GOALS1, ...GOALS2, ...GOALS3, ...GOALS4, ...GOALS5, ...GOALS6 }, CARDS = { ...CARDS1, ...CARDS2, ...CARDS3, ...CARDS4, ...CARDS5, ...CARDS6 };
-export const STORY = [...tag(STORY1, 1), ...tag(STORY2, 2), ...tag(STORY3, 3), ...tag(STORY4, 4), ...tag(STORY5, 5), ...tag(STORY6, 6)], NOTES = [...tag(NOTES1, 1), ...tag(NOTES2, 2), ...tag(NOTES3, 3), ...tag(NOTES4, 4), ...tag(NOTES5, 5), ...tag(NOTES6, 6)];
-export const SHOP = [...tag(SHOP1, 1), ...tag(SHOP2, 2), ...tag(SHOP3, 3), ...tag(SHOP4, 4), ...tag(SHOP5, 5), ...tag(SHOP6, 6)];
+export const GOALS = { ...GOALS1, ...GOALS2, ...GOALS3, ...GOALS4, ...GOALS5, ...GOALS6, ...GOALS7, ...GOALS8, ...GOALS9, ...GOALS10 }, CARDS = { ...CARDS1, ...CARDS2, ...CARDS3, ...CARDS4, ...CARDS5, ...CARDS6, ...CARDS7, ...CARDS8, ...CARDS9, ...CARDS10 };
+export const STORY = [...tag(STORY1, 1), ...tag(STORY2, 2), ...tag(STORY3, 3), ...tag(STORY4, 4), ...tag(STORY5, 5), ...tag(STORY6, 6), ...tag(STORY7, 7), ...tag(STORY8, 8), ...tag(STORY9, 9), ...tag(STORY10, 10)], NOTES = [...tag(NOTES1, 1), ...tag(NOTES2, 2), ...tag(NOTES3, 3), ...tag(NOTES4, 4), ...tag(NOTES5, 5), ...tag(NOTES6, 6), ...tag(NOTES7, 7), ...tag(NOTES8, 8), ...tag(NOTES9, 9), ...tag(NOTES10, 10)];
+export const SHOP = [...tag(SHOP1, 1), ...tag(SHOP2, 2), ...tag(SHOP3, 3), ...tag(SHOP4, 4), ...tag(SHOP5, 5), ...tag(SHOP6, 6), ...tag(SHOP7, 7), ...tag(SHOP8, 8), ...tag(SHOP9, 9), ...tag(SHOP10, 10)];
 export const LATER = []; // les achats annoncés pour un chapitre à venir
 // Un « ? » ou un « » » ne doit jamais commencer une ligne : on colle la ponctuation au mot d’avant.
 const glue = o => { if (!o || typeof o !== 'object' || '_$litType$' in o) return; for (const k of Object.keys(o)) if (typeof o[k] === 'string') o[k] = o[k].replace(/ (?=[?!:;»](?:[\s.,)…]|$))/g, '\u00a0').replace(/« /g, '«\u00a0'); else glue(o[k]); };

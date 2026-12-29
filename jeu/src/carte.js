@@ -8,16 +8,16 @@ const NS = 'http://www.w3.org/2000/svg';
 const box = n => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
 export const dots = (l, col, max = 5) => html`<span class="ds">${l.slice(0, l.length > max ? 3 : max).map(j => html`<i style="background:${col(j)}"></i>`)}${l.length > max ? html`<u>+${l.length - 3}</u>` : nothing}</span>`;
 // C : { cls, pre, st(g), places(g) → {bloc: [colonne, ligne, hauteur]}, wires(g) → [[a, b, pointillé, par-dessus]], outer: Set des blocs hors du cadre,
-//       size(g) → [large, étroit, écart], thin: Set des blocs étroits, body(k, g, ui) → [classe, contenu], tint(sorte) → couleur, kinds(g) → [[nom, couleur]], frame(g) → [bloc à ouvrir, icône, titre, détail], hot(nœud) }
+//       size(g) → [large, étroit, écart], thin: Set des blocs étroits, body(k, g, ui) → [classe, contenu], tint(sorte) → couleur, kinds(g) → [[nom, couleur]], frame(g) → [bloc à ouvrir, icône, titre, détail], hot(nœud), tag(message) → petit texte à côté du rond }
 export function carte(C) {
   const B = C.bh || BH, [V0, V1] = C.vg || [20, 56]; // hauteur d'un bloc, écart entre deux lignes
   let N = {}, W = 0, H = 0, links = [], groups = [], scale = 1; const L = new Map();
   function layout(g, bw, bh) {
-    const [BW, NW, GAP] = C.size(g), p = C.places(g), cols = [...new Set(Object.values(p).map(x => x[0]))].sort((a, b) => a - b), wide = cols.map(c => { const l = Object.keys(p).filter(k => p[k][0] === c); return C.widths?.[l[0]] ?? (l.some(k => !C.thin.has(k)) ? BW : NW); }), sum = wide.reduce((a, b) => a + b, 0);
+    const [BW, NW, GAP] = C.size(g), p = C.places(g), cols = [...new Set(Object.values(p).map(x => x[0]))].sort((a, b) => a - b), wide = cols.map(c => { const l = Object.keys(p).filter(k => p[k][0] === c); return C.widths?.[l[0]] ?? (l.some(k => !C.thin.has(k)) ? BW : NW); }), air = cols.map((c, i) => (i < cols.length - 1 ? C.air?.[c] || 0 : 0)) /* de la place en plus après une colonne */, sum = [...wide, ...air].reduce((a, b) => a + b, 0);
     const rows = Math.max(...Object.values(p).map(x => x[1] + (x[2] || 0))), s0 = Math.min(1.15, bw / (sum + (cols.length - 1) * GAP)), VG = Math.max(V0, Math.min(V1, rows ? (bh / s0 - 62 - B) /* marges du cadre */ / rows - B : 24)); // de la hauteur libre : on aère
     const top = C.groups && !C.groups(g)[0]?.head ? 14 : 44; H = top + rows * (B + VG) + B + 18;
     const fit = Math.min(1.15, bh / H); W = Math.max(sum + (cols.length - 1) * GAP, Math.min(sum + (cols.length - 1) * 170, bw / fit));
-    const gap = (W - sum) / Math.max(1, cols.length - 1), X = cols.map((_, i) => wide.slice(0, i).reduce((a, b) => a + b, 0) + i * gap); N = {};
+    const gap = (W - sum) / Math.max(1, cols.length - 1), X = cols.map((_, i) => [...wide.slice(0, i), ...air.slice(0, i)].reduce((a, b) => a + b, 0) + i * gap); N = {};
     for (const [k, [c, r, t]] of Object.entries(p)) { const i = cols.indexOf(c); N[k] = { x: X[i], y: top + r * (B + VG), w: wide[i], h: B + (t || 0) * (B + VG) }; }
     const off = (C.st(g).off ??= {}); for (const k in N) { const o = off[k]; if (o) { N[k].x += o[0]; N[k].y += o[1]; } }
     groups = (C.groups?.(g) || [{ k: Object.keys(N).filter(k => !C.outer.has(k)), cls: 'rent', head: C.frame(g) }]).filter(f => f.k.length).map(f => {
@@ -61,13 +61,13 @@ export function carte(C) {
     const rank = {}; for (const n of Object.values(c.nodes)) n.q.forEach((id, i) => (rank[id] = i)); const out = [];
     for (const j of c.jobs) {
       if (j.ph === 'hold' || j.ph === 'end' || j.ph === 'wait') continue; const col = C.tint(j.k), n = c.nodes[j.r[j.i]];
-      if (j.ph === 'mv') { const p = pt(j.r[j.i], j.r[j.i + 1], j.p); if (p) out.push([p.x, p.y, j.re && j.p < 0.3 ? RED : col, 1]); continue; }
+      if (j.ph === 'mv') { const p = pt(j.r[j.i], j.r[j.i + 1], j.p); if (p) out.push([p.x, p.y, j.re && j.p < 0.3 ? RED : col, 1, C.tag?.(j) || '', j, 1]); continue; }
       const p = j.ph === 'drop' && j.p < 1 ? pt(j.r[j.i], j.r[j.i + 1], j.p) : pt(j.r[j.i - 1], j.r[j.i], 1, 7 + 13 * (j.ph === 'q' ? Math.min(9, rank[j.id] ?? 0) : 0)); if (!p) continue;
       if (j.ph === 'q') out.push([p.x, p.y, n && C.hot(n) ? RED : col, 1]); else out.push([p.x - 10 * j.t, p.y + (j.good ? -26 : 46) * j.t * j.t, j.good ? '#45c986' : RED, Math.max(0, 1.3 - j.t), j.code, j]);
     }
     while (root.childElementCount < out.length) { const e = document.createElementNS(NS, 'g'); e.append(document.createElementNS(NS, 'circle'), document.createElementNS(NS, 'text')); e.firstChild.setAttribute('r', 6.5); e.lastChild.setAttribute('y', 5); root.append(e); }
     while (root.childElementCount > out.length) root.lastChild.remove();
-    out.forEach((o, i) => { const e = root.children[i]; e.setAttribute('transform', `translate(${o[0]} ${o[1]})`); e.setAttribute('opacity', Math.min(1, o[3])); e.firstChild.setAttribute('fill', o[2]); if (o[4]) { const L = C.left === true || (o[5] && C.left?.(o[5])); e.lastChild.setAttribute('x', L ? -11 : 11); e.lastChild.setAttribute('text-anchor', L ? 'end' : 'start'); } if (e.lastChild.textContent !== (o[4] || '')) e.lastChild.textContent = o[4] || ''; });
+    out.forEach((o, i) => { const e = root.children[i]; e.setAttribute('transform', `translate(${o[0]} ${o[1]})`); e.setAttribute('opacity', Math.min(1, o[3])); e.firstChild.setAttribute('fill', o[2]); if (C.tag) e.setAttribute('class', o[6] ? 'tagd' : ''); if (o[4]) { const L = C.left === true || (o[5] && C.left?.(o[5])); e.lastChild.setAttribute('x', L ? -11 : 11); e.lastChild.setAttribute('text-anchor', L ? 'end' : 'start'); const m = o[6] && o[5] && C.mid?.(o[5]); /* étiquette au-dessus ou au-dessous du rond */ e.lastChild.setAttribute('y', m || 5); if (m) { e.lastChild.setAttribute('x', 0); e.lastChild.setAttribute('text-anchor', 'middle'); } } e.lastChild.style.fill = o[5]?.ph === 'drop' && o[5].good ? '#7fe0ad' : ''; if (e.lastChild.textContent !== (o[4] || '')) e.lastChild.textContent = o[4] || ''; });
   }
   return { board, frame };
 }

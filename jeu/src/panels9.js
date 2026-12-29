@@ -1,0 +1,44 @@
+// Les fiches du chapitre 9, et l'atelier de la copie par tours : décider soi-même quand arrêter la VM.
+import { html, nothing } from 'lit-html';
+import * as E from './engine.js';
+import { eur } from './format.js';
+import { rich } from './mots.js';
+import { head, lesson, stats } from './panels.js';
+
+const num = (x, d = 1) => x.toFixed(d).replace('.', ','), sec = (x, d = 1) => `${num(x, d)} s`;
+const table = l => html`<div class="whr">${l.map(([n, v, bad]) => html`<div class=${bad ? 'bad' : ''}><b>${n}</b><span>${v}</span></div>`)}</div>`;
+// Les deux réglages de la canicule, dans la fiche de n'importe quelle machine.
+function setup(g, a) {
+  const c = g.c9, S = c.set, off = c.rush?.on, B = (l, v, f, n) => html`<div class="seg">${l.map(x => html`<button class=${v === x ? 'on' : ''} aria-pressed=${v === x} ?disabled=${off} @click=${() => f(x)}>${n(x)}</button>`)}</div>`;
+  return html`<h3>Nombre de tours</h3>${B(E.TURNS, S.turns, a.setTurns, x => (x === 1 ? '1 tour' : `${x} max`))}<p class="fine2">${{ 1: 'On copie tout une fois, puis on coupe la VM pour finir.', 3: 'On recopie deux fois ce qui a changé, puis on coupe la VM pour finir.', 30: 'On continue tant que la VM change quelque chose, jusqu’à 30 tours.' }[S.turns]}</p>
+    <h3>Part du réseau pour la copie</h3>${B(E.NETS, S.net, a.setNet, x => `${x} %`)}<p class="fine2">${{ 20: 'Les clients ne remarquent rien. Mais la copie est lente, et la VM a le temps de tout changer.', 60: 'Une copie assez rapide, et de la place pour les clients.', 100: 'La copie la plus rapide possible. Les clients passent quand ils peuvent.' }[S.net]}</p>`;
+}
+function machine(k, g, a) {
+  const c = g.c9, h = +k[1], L = E.onHost(g, h), u = E.used9(g, h), off = c.stopped[h] > 0, bad = L.some(v => v.bad > 0), M = c.mg && (c.mg.a === h || c.mg.b === h) ? c.mg : null, tune = E.canTune9(g) || c.rush?.on, saved = E.raw9(g, h) - u + (h === 1 ? c.lend : 0) + (M?.b === h ? 8 : 0);
+  const txt = off ? ['Éteinte', L.length ? 'Un technicien la répare. Toutes les VM qui étaient dessus sont coupées, et leurs clients aussi.' : 'Un technicien la répare. Elle était vide, donc personne n’est coupé.'] : bad ? ['Des VM abîmées', 'Une voisine a changé un carré que tout le monde utilisait. Les autres lisent maintenant n’importe quoi.'] : M?.a === h ? [`${M.n} s’en va`, M.st === 'copie' ? `Tour ${M.r}. La VM continue de tourner. Ce qu’elle change pendant la copie devra être renvoyé.` : 'La VM est arrêtée, le temps d’envoyer ses derniers carrés.'] : M ? [`${M.n} arrive`, 'Ses carrés de mémoire arrivent un par un. Elle démarrera ici quand il n’en manquera plus.'] : g.has.partage ? ['Un carré commun ne compte qu’une fois', 'Les contours sont des VM qui utilisent le même carré qu’une autre. Seuls les carrés pleins prennent de la place.'] : g.has.ballon ? ['Le vide a disparu', 'Chaque ballon a repris la mémoire que sa VM n’utilisait pas. Il ne reste que ce qui sert.'] : ['Un carré, un Go', 'Chaque VM a réservé 12 Go. Les carrés vides sont réservés aussi : personne d’autre ne peut s’en servir.'];
+  return html`${head(`Machine ${h + 1}`, a)}${stats([`${Math.min(u, 48)} Go`, `sur ${E.ROOM9}`], ...(g.has.partage && c.ph === 1 ? [[`${saved} Go`, 'économisés']] : [[L.length, L.length > 1 ? 'VM' : 'VM']]))}${lesson(...txt)}${tune ? setup(g, a) : html`<p class="fine2">Chaque VM te rapporte ${eur(26)} par minute, sauf quand elle est coupée.</p>`}`;
+}
+const T = {
+  cli: (g, a) => html`${head('Clients', a)}${stats([g.c9.vms.length, 'VM louées'], [sec(g.c9.lat), 'pour répondre'])}${lesson('Les clients de tes locataires', 'Chaque ville fait tourner son appli de taxi dans la VM qu’elle te loue. Un rond, c’est un client qui pose une question à cette appli.')}`,
+  dis: (g, a) => html`${head('Disque', a)}${stats([g.c9.nodes.dis.q.length, 'demandes en attente'])}${lesson(g.has.voisin ? 'On y va moins souvent' : 'Il répond, mais lentement', g.has.voisin ? 'Ce qui a déjà été lu est gardé dans la mémoire libre de la Machine 2. Passer par le réseau est plus rapide que relire le disque.' : 'Il ne sert qu’une demande à la fois. Quand la Machine 1 n’a plus de mémoire pour garder les vieilles factures, elle revient ici à chaque fois.')}`,
+  img: (g, a) => { const I = g.c9.cur; return html`${head(I ? `Image de ${I.n}` : 'Images', a)}${stats([12, 'blocs par image'])}${lesson('Le disque d’une VM, prêt à démarrer', 'Avant de lancer sa VM, une ville t’envoie son image : le système, avec ses programmes déjà installés. Ici, un bloc est un petit bout de cette image.')}`; },
+  ver: (g, a) => html`${head('Tri', a)}${stats([g.c9.look, 'blocs vérifiés'], ...(g.has.filtre ? [[g.c9.skip, 'sans vérifier']] : []))}${lesson(...(g.has.filtre ? ['Le filtre répond d’abord', 'Il tient en mémoire. « Jamais vu » : on écrit tout de suite. « Peut-être » : on vérifie dans la liste du disque.'] : ['Une question par bloc', 'Il calcule l’empreinte du bloc, un numéro tiré de son contenu. Puis il demande si cette empreinte est déjà dans la liste.']))}`,
+  emp: (g, a) => html`${head('Empreintes', a)}${stats([g.c9.nodes.emp.q.length, 'en attente'], [E.full9(g), 'dans la liste'])}${lesson('La liste complète', g.has.filtre ? 'On n’y vient plus que pour les blocs « peut-être déjà vus ».' : 'Pour chaque bloc du disque, elle garde son empreinte, et combien d’images l’utilisent. Elle est trop grosse pour la mémoire, donc elle est sur le disque.')}`,
+  dsk: (g, a) => { const c = g.c9, two = c.disk.filter(x => x?.n > 1).length; return html`${head('Disque', a)}${stats([E.full9(g), `blocs sur ${E.DISK9}`], ...(g.has.blocs ? [[E.raw10(g) - E.full9(g), 'économisés']] : []))}${lesson(...(g.has.blocs ? ['Un bloc, plusieurs images', `${two} blocs servent à plusieurs images. Le chiffre dit à combien. Quand il tombe à zéro, la place est libérée.`] : ['Tout est écrit en entier', 'Chaque image occupe une ligne de douze blocs. Compare les lignes : elles commencent presque toutes pareil.']))}${table(c.ims.slice(-6).map(I => [I.n, g.has.blocs ? `${I.st.filter(x => x === 'neuf').length} nouveaux sur 12` : '12 blocs']))}`; },
+};
+export function panel9(g, ui, a) {
+  const k = ui.panel?.startsWith('r-') && ui.panel.slice(2), p = g.c9?.ph; if (!k || !g.c9 || !(k[0] === 'm' || k === 'cli' ? p !== 2 : k === 'dis' ? p === 1 : p === 2 && (k === 'img' || k === 'dsk' || g.has.blocs))) return nothing;
+  return html`<section class="card panel" aria-label="Détail">${T[k] ? T[k](g, a) : machine(k, g, a)}</section>`;
+}
+
+/* ---------- atelier : copier une VM qui continue d'écrire ---------- */
+const mo = x => `${x}\u00a0Mo`, tm = x => (x < 1 ? `${Math.round(x * 1000)} millisecondes` : `${num(x, x < 10 && x % 1 ? 1 : 0)} secondes`);
+export function tours9(w, done, close, change) {
+  const C = E.COPY9; w.h ??= []; const last = w.h.at(-1), left = last ? C.dirty(last / C.net) : C.all, cut = left / C.net, end = w.v === 'fin', good = cut <= 0.2;
+  const copy = change(() => { w.h.push(left); w.v = null; }), stop = change(() => { w.v = 'fin'; }), back = change(() => { w.v = null; });
+  const flat = w.h.length > 4, bars = [...w.h.map((m, i) => [`Tour ${i + 1}`, m, 0]), ...(end ? [['VM arrêtée', left, 1]] : [['Reste à copier', left, 2]])];
+  return html`<div class="count">Atelier du déménagement${w.h.length && !end ? `, ${w.h.length} ${w.h.length > 1 ? 'tours' : 'tour'}` : ''}</div><h1>${end ? `Clients coupés pendant ${tm(cut)}` : 'Quand arrêter la VM ?'}</h1>
+    <p>${rich(end ? (good ? 'Personne ne l’a remarqué. C’est environ ce qu’ont mesuré les chercheurs avec un vrai serveur web : 165 millisecondes.' : w.h.length ? 'Il restait encore beaucoup à copier. Un tour de plus aurait raccourci la coupure.' : 'Tu as arrêté la VM avant de commencer. C’est simple, mais ses clients ont attendu toute la copie.') : !w.h.length ? 'La VM de Namur a 800 Mo en mémoire, et le réseau en copie 50 par seconde. Pendant la copie, elle peut continuer à servir ses clients. Mais elle changera des choses déjà copiées.' : flat ? 'Le reste ne diminue plus : la VM change toujours les mêmes 8 Mo. Un tour de plus ne sert à rien.' : `Le tour a duré ${tm(last / C.net)}. Pendant ce temps, la VM a changé ${mo(left)}. Il faut les renvoyer.`)}</p>
+    <div class="tr9">${bars.map(([n, m, k]) => html`<div><b>${n}</b><div><i class=${['', 'no', 'att'][k]} style="width:${Math.max(0.8, m / 8)}%"></i></div><span>${mo(m)}</span></div>`)}</div>
+    <div class="btns">${end ? (good ? html`<button class="buy" @click=${done}>Déménager comme ça</button>` : html`<button class="buy" @click=${back}>Revenir en arrière</button>`) : html`<button class="buy ${flat ? 'alt' : ''}" @click=${copy}>${w.h.length ? `Copier ces ${mo(left)}` : 'Copier, sans l’arrêter'}</button><button class="buy ${flat ? '' : 'alt'}" @click=${stop}>L’arrêter et finir</button>`}<button class="buy alt" @click=${close}>Plus tard</button></div>`;
+}

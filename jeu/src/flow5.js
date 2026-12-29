@@ -5,11 +5,11 @@ import * as E from './engine.js';
 import { icon } from './icons.js';
 
 const wid = k => 'w-' + k, REG = ['du village', 'de la plage', 'de la montagne'];
-const TINT = { ecr: ['Réserver', '#2fc4a2'], lir: ['Lire', '#62b0ff'], car: ['Carte des taxis', '#a9e2ff'], avi: ['Avis', '#b79bff'], pan: ['Paniers', '#f9c12f'], vir: ['Virements', '#f48fb1'], cop: ['Entre centres', '#e9eef7'] };
+const TINT = { ecr: ['Réserver', '#2fc4a2'], lir: ['Lire', '#62b0ff'], car: ['Carte des trains', '#a9e2ff'], avi: ['Avis', '#b79bff'], pan: ['Paniers', '#f9c12f'], vir: ['Virements', '#f48fb1'], cop: ['Entre centres', '#e9eef7'] };
 const plats = n => `${n} ${n > 1 ? 'plats' : 'plat'}`;
 // Ce qu'un centre affiche : [nom, valeur, état]
 export function rows5(g, k) {
-  const c = g.c5, n = c.nodes[k], K = E.kinds5(g), l = [['Taxi 7', E.name5(n.res.id), n.res.id < E.newest(g) ? 'old' : '']];
+  const c = g.c5, n = c.nodes[k], K = E.kinds5(g), l = [['Place 7', E.name5(n.res.id), n.res.id < E.newest(g) ? 'old' : '']];
   if (K.includes('car')) l.push(['Carte', `n° ${n.car}`, '']);
   if (K.includes('avi')) l.push(['Avis', n.avi.w ? 'réponse en attente' : n.avi.a && !n.avi.q ? 'réponse seule !' : n.avi.a ? 'question, réponse' : n.avi.q ? 'question' : 'aucun', n.avi.a && !n.avi.q ? 'bad' : n.avi.w ? 'old' : '']);
   if (K.includes('pan')) l.push(['Panier', n.pan.alt ? `${n.pan.v.reduce((a, b) => a + b)} ou ${plats(n.pan.alt.reduce((a, b) => a + b))}` : plats(E.dishes(n.pan)), n.pan.alt ? 'bad' : '']);
@@ -37,7 +37,7 @@ export const { board: board5, frame: frame5 } = carte({
 export function problems5(g) {
   const c = g.c5, out = []; if (!c) return out; const now = (k, s = 5) => c.err?.k === k && g.t - c.err.t < s, down = E.sites(g).find(k => E.isDown(g, k));
   if (down) out.push({ t: `Plus de courant : ${E.SITE[down]}`, k: wid(down) }); if (c.cut) out.push({ t: `Fibre coupée : ${{ r0: 'le village est isolé', r1: 'la plage est isolée', r2: 'la montagne est isolée' }[c.cut.k]}`, s: `Fibre coupée : ${E.SITE[c.cut.k]}`, k: wid(c.cut.k) });
-  if (now('vieux')) out.push({ t: 'Un chauffeur a lu un ancien nom', s: 'Ancien nom lu', k: 'w-pro' }); if (now('bloque')) out.push({ t: 'Une réservation attend un centre absent', s: 'Réservation bloquée', k: 'w-pro' }); if (now('refus')) out.push({ t: 'Des demandes sont refusées', s: 'Demandes refusées', k: 'w-pro' });
+  if (now('vieux')) out.push({ t: 'Le contrôleur a lu un ancien nom', s: 'Ancien nom lu', k: 'w-pro' }); if (now('bloque')) out.push({ t: 'Une réservation attend un centre absent', s: 'Réservation bloquée', k: 'w-pro' }); if (now('refus')) out.push({ t: 'Des demandes sont refusées', s: 'Demandes refusées', k: 'w-pro' });
   if (now('lent')) out.push({ t: 'La carte met trop de temps à s’ouvrir', s: 'Carte trop lente', k: 'w-pro' }); if (now('avis', 6)) out.push({ t: 'Une réponse est arrivée avant sa question', s: 'Réponse sans question', k: 'w-r2' });
   if (now('plat', 6)) out.push({ t: 'Un panier en a écrasé un autre', s: 'Panier écrasé', k: 'w-pro' }); else if (E.sites(g).some(k => c.nodes[k].pan.alt)) out.push({ t: 'Deux paniers en conflit', k: 'w-pro' }); if (now('vir')) out.push({ t: 'Un virement a été vu à moitié fait', s: 'Virement coupé en deux', k: 'w-pro' }); return out;
 }

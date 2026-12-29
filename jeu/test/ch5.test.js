@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { auto } from './bot.js';
 import * as E from '../src/engine.js';
 import { CARDS, GOALS, NOTES, STORY } from '../src/content.js';
 import { play5 } from './bot5.js';
 
-const fin4 = JSON.parse(readFileSync(new URL('../src/depart5.json', import.meta.url)));
+const fin4 = auto(JSON.parse(readFileSync(new URL('../src/depart5.json', import.meta.url))));
 const go = (s, sec) => { for (let i = 0; i < sec * 20; i++) { E.tick(s, 0.05); s.cards = []; } return s; };
 const at = (() => { const M = {}; return id => structuredClone(M[id] ??= play5({ from: fin4, until: id }).s); })();
 const free = s => { s.c5.t2 = -1e6; return s; }; // rester à cette étape
@@ -21,14 +22,14 @@ test('chaque étape a un objectif, chaque achat a une carte de problème puis de
 });
 test('sans rien acheter, le problème de chaque étape apparaît vraiment, et l’achat attend de l’avoir vu', () => {
   const real = { noir: 'noir', perime: 'vieux', bloque: 'bloque', desaccord: 'vieux', tropsur: 'lent', repondre: 'avis', fibre: 'refus', conflit: 'plat', virement: 'vir' };
-  for (const k in E.ITEMS5) for (const seed of [0, 50, 100]) { const I = E.ITEMS5[k], s = at(I.at); s.seed += seed; s.money = 9000; const c0 = { ...s.c5.cnt }; assert.ok(!E.buy(s, k), `${k} trop tôt`); let i = 0; for (; i < 60 * 20 && !s.seen[I.wait]; i++) { E.tick(s, 0.05); s.cards = []; } assert.ok(s.seen[I.wait], I.wait); if (real[I.wait]) assert.ok((s.c5.cnt[real[I.wait]] || 0) > (c0[real[I.wait]] || 0), `${I.wait} : rien ne s’est passé à l’écran`); assert.ok(E.buy(s, k), k); }
+  for (const k in E.ITEMS5) for (const seed of [0, 50, 100]) { const I = E.ITEMS5[k], s = at(I.at); s.seed += seed; s.money = 1e9; const c0 = { ...s.c5.cnt }; assert.ok(!E.buy(s, k), `${k} trop tôt`); let i = 0; for (; i < 60 * 20 && !s.seen[I.wait]; i++) { E.tick(s, 0.05); s.cards = []; } assert.ok(s.seen[I.wait], I.wait); if (real[I.wait]) assert.ok((s.c5.cnt[real[I.wait]] || 0) > (c0[real[I.wait]] || 0), `${I.wait} : rien ne s’est passé à l’écran`); assert.ok(E.buy(s, k), k); }
 });
 test('une copie : lectures périmées ; écrire partout : aucune', () => {
   const old = m => { const s = free(at('perime')); s.c5.mode.res = m; go(s, 6); const a = s.c5.cnt.vieux || 0; go(s, 120); return (s.c5.cnt.vieux || 0) - a; };
   assert.ok(old('un') > 3); assert.equal(old('tous'), 0); assert.equal(old('maj'), 0);
 });
 test('dès l’achat de « écrire partout », plus aucune lecture périmée', () => {
-  for (const seed of [0, 40, 80, 120, 160]) { const s = at('perime'); s.seed += seed; s.money = 9000; for (let i = 0; i < 1200 && !s.seen.perime; i++) { E.tick(s, 0.05); s.cards = []; } assert.ok(E.buy(s, 'tous')); const a = s.c5.cnt.vieux; go(s, 10); assert.ok(s.c5.cnt.vieux - a <= 1, `${s.c5.cnt.vieux - a}`); }
+  for (const seed of [0, 40, 80, 120, 160]) { const s = at('perime'); s.seed += seed; s.money = 1e9; for (let i = 0; i < 1200 && !s.seen.perime; i++) { E.tick(s, 0.05); s.cards = []; } assert.ok(E.buy(s, 'tous')); const a = s.c5.cnt.vieux; go(s, 10); assert.ok(s.c5.cnt.vieux - a <= 1, `${s.c5.cnt.vieux - a}`); }
 });
 test('un centre éteint : écrire partout bloque, la majorité continue', () => {
   const bad = m => { const s = free(at('bloque')); s.c5.mode.res = m; go(s, 3); s.c5.nodes.r2.down = 60; s.c5.ev = 1e9; const n = k => (s.c5.cnt[k] || 0); go(s, 4); const a = n('bloque') + n('refus'), o = s.c5.ok; go(s, 40); return [n('bloque') + n('refus') - a, s.c5.ok - o]; };

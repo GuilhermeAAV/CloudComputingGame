@@ -2,6 +2,10 @@ import { html } from 'lit-html';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 const P = {
   board: '<rect x="4" y="5" width="24" height="17" rx="2.5"/><path d="M11 22l-3 6M21 22l3 6M9.500 10.500h5v4h-5zM18 10.500h4.500M18 15h4.500"/>',
+  file: '<path d="M8 4h11l6 6v18H8zM18 4v7h7M12 17h9M12 22h6"/>',
+  mix: '<path d="M4 9h6c6 0 6 14 12 14h6M4 23h6c6 0 6-14 12-14h6M24 5l4 4-4 4M24 19l4 4-4 4"/>',
+  sum: '<path d="M24 9V5H8l9 11-9 11h16v-4"/>',
+  clip: '<rect x="7" y="6" width="18" height="23" rx="2.5"/><path d="M12 6V3.500h8V8h-8zM12 15h8M12 20h8"/>',
   dem: '<circle cx="16" cy="10" r="5"/><path d="M6 27c0-6 4.5-9 10-9s10 3 10 9"/>',
   rep: '<path d="M4 16h8M12 16C18 16 17 6 27 6M12 16h15M12 16c6 0 5 10 15 10"/><circle cx="12" cy="16" r="2.5" fill="currentColor"/>',
   vm: '<rect x="5" y="5" width="22" height="9" rx="2.5"/><rect x="5" y="18" width="22" height="9" rx="2.5"/><path d="M10 9.5h.01M10 22.5h.01M16 9.5h6M16 22.5h6"/>',
@@ -40,6 +44,7 @@ const P = {
   paas: '<path d="M16 3c5 4 6 9 6 14H10c0-5 1-10 6-14zM10 14l-5 6v4l6-3M22 14l5 6v4l-6-3M14 22v5M18 22v5"/>',
   db: '<ellipse cx="16" cy="8" rx="10" ry="4"/><path d="M6 8v16c0 2.200 4.500 4 10 4s10-1.800 10-4V8M6 16c0 2.200 4.500 4 10 4s10-1.800 10-4"/>',
   villes: '<path d="M4 27V13h8v14M12 27V5h9v22M21 27V16h7v11M3 27h26M15.500 10h2M15.500 15h2M15.500 20h2M7.500 18h1M7.500 22h1"/>',
+  plus10: '<rect x="5" y="5" width="22" height="22" rx="4"/><path d="M16 10.500v11M10.500 16h11"/>', spy10: '<path d="M3 16s5-8.500 13-8.500S29 16 29 16s-5 8.500-13 8.500S3 16 3 16z"/><circle cx="16" cy="16" r="3.800"/>',
   up: '<path d="M8 19l8-8 8 8"/>', down: '<path d="M8 13l8 8 8-8"/>',
 };
 export const icon = k => html`<svg class="ico" viewBox="0 0 32 32" aria-hidden="true">${unsafeSVG(P[k] || '')}</svg>`;

@@ -1,10 +1,11 @@
 // Chapitre 5 : trois centres de données gardent la même donnée, et ils ne sont pas toujours d'accord.
 // Tout l'état tient dans s.c5 (JSON). Une demande est une « op » : un client parle à un centre, qui consulte ou prévient les autres.
+import { K } from './empire.js';
 import { card, cost, note, rnd } from './core.js';
 import { mk, net, ready } from './net.js';
 
 export const STORM_TIME = 80, ERR_MAX = 2, LOSS_MAX = 12, SITES = ['r0', 'r1', 'r2'], SITE = { r0: 'Village', r1: 'Plage', r2: 'Montagne' }, NAMES = ['Léa', 'Sam', 'Inès', 'Noah', 'Mila', 'Hugo', 'Zoé', 'Adam'];
-const RENT = 40, GAIN = { res: 3, pan: 2, car: 0.6, avi: 0.6, vir: 2 };
+const RENT = 40 * K[5], GAIN = { res: 3 * K[5], pan: 2 * K[5], car: 0.6 * K[5], avi: 0.6 * K[5], vir: 2 * K[5] };
 // Combien de copies faut-il attendre ? [pour écrire, pour lire]
 export const MODES = { un: { n: 'Une copie', w: 1, r: 1 }, maj: { n: 'Majorité', w: 2, r: 2 }, tous: { n: 'Toutes', w: 3, r: 1 } };
 // « k » : les données dont on parle à cette étape.
@@ -100,7 +101,7 @@ function finish(s, o) {
   if (o.k === 'res') { const k = o.w ? 'w' : 'r'; c.lat[k] += (d - c.lat[k]) * (c.lat[k] ? 0.2 : 1); }
   if (o.k === 'res' && o.w) { c.wr.push({ id: o.x.id, t: s.t }); if (c.wr.length > 24) c.wr.shift(); }
   // Périmé : une écriture plus récente était déjà terminée avant que cette lecture commence.
-  if (o.k === 'res' && !o.w && c.wr.some(w => w.id > o.x.id && w.t < o.t0)) { o.bad = 'Périmé'; count(s, 'vieux'); if (r) r.err++; s.rep = Math.max(1, s.rep - 0.01); cost(s, 'rem', 3); }
+  if (o.k === 'res' && !o.w && c.wr.some(w => w.id > o.x.id && w.t < o.t0)) { o.bad = 'Périmé'; count(s, 'vieux'); if (r) r.err++; s.rep = Math.max(1, s.rep - 0.01); cost(s, 'rem', 3 * K[5]); }
   if (o.k === 'car') { c.lat.c = d; if (d > 2) { o.bad = 'Trop lent'; count(s, 'lent'); } } if (o.bad === 'Faux total') count(s, 'vir');
   if (h) { h.b = s.t; h.v = o.x.id; h.bad = o.bad ? 1 : 0; }
   if (o.bad) { c.wl++; c.sl++; } else { c.ok++; c.wo++; s.money += GAIN[o.k]; s.fin.rsv = (s.fin.rsv || 0) + GAIN[o.k]; }
@@ -154,15 +155,15 @@ export const COPIES = [1, 2, 3];
 export function checkQuorum({ w, r }) {
   if (w === 3 && r === 3) return { ok: false, why: 'Toujours juste, mais si un seul centre tombe, plus rien ne marche.' };
   if (w === 3) return { ok: false, why: 'C’est ce que tu fais déjà. Un centre en panne, et plus personne ne peut réserver.' };
-  if (r === 3) return { ok: false, why: 'Les réservations passent, mais si un centre tombe, plus aucun chauffeur ne peut lire.' };
+  if (r === 3) return { ok: false, why: 'Les réservations passent, mais si un centre tombe, plus aucun contrôleur ne peut lire.' };
   if (w + r <= 3) return { ok: false, why: 'La lecture peut tomber sur des centres qui n’ont pas encore la dernière écriture. Elle rendrait une vieille réponse.' };
   return { ok: true, why: 'Deux centres sur trois pour écrire, deux sur trois pour lire : il y en a forcément un en commun. Et un centre peut tomber.' };
 }
 const CP = 'Refuser', AP = 'Répondre quand même', CH = [[CP, 'attendre la réparation'], [AP, 'au risque de se tromper']];
 export const CAP = [
-  { q: 'Réserver un taxi', a: CH, ok: 0, yes: 'Réserver deux fois le même taxi coûte cher. Mieux vaut dire « réessaie dans une minute ».', no: 'Si les deux côtés répondent, deux clients auront le même taxi.' },
+  { q: 'Réserver un taxi', a: CH, ok: 0, yes: 'Réserver deux fois la même place coûte cher. Mieux vaut dire « réessaie dans une minute ».', no: 'Si les deux côtés répondent, deux clients auront le même taxi.' },
   { q: 'Ajouter un plat au panier', a: CH, ok: 1, yes: 'Un panier un peu faux se corrige avant de payer. Un panier qui refuse, c’est une vente perdue.', no: 'Est-ce si grave si le panier a un petit défaut ? Le client le revoit avant de payer.' },
-  { q: 'Virer de l’argent à un chauffeur', a: CH, ok: 0, yes: 'On ne prend pas de risque avec l’argent : le même euro pourrait être dépensé deux fois.', no: 'Des deux côtés de la coupure, on pourrait dépenser le même argent.' },
+  { q: 'Virer de l’argent à un autre voyageur', a: CH, ok: 0, yes: 'On ne prend pas de risque avec l’argent : le même euro pourrait être dépensé deux fois.', no: 'Des deux côtés de la coupure, on pourrait dépenser le même argent.' },
   { q: 'Afficher la carte des taxis', a: CH, ok: 1, yes: 'Une position vieille d’une minute vaut mieux qu’un écran vide.', no: 'Une carte un peu ancienne est encore utile. Un message d’erreur, non.' },
 ];
 const V = ['Le panier A remplace B', 'Le panier B remplace A', 'Conflit : aucun n’a tout vu'];

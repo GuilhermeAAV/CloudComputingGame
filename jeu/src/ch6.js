@@ -1,10 +1,11 @@
 // Chapitre 6 : une équipe de machines. Un chef distribue les demandes à des ouvriers, et un tableau commun (ZooKeeper) les met d'accord.
 // Tout l'état tient dans s.c6 (JSON). « b » : ce qui est écrit sur le tableau.
+import { K } from './empire.js';
 import { card, cost, note, rnd } from './core.js';
 import { mk, net, ready } from './net.js';
 
 export const NIGHT_TIME = 80, FLAP_MAX = 4, LATE_MAX = 10, CHEFS = ['ca', 'cb'], WHO = { ca: 'Chef A', cb: 'Chef B', w0: 'Ouvrier 1', w1: 'Ouvrier 2', w2: 'Ouvrier 3', w3: 'Ouvrier 4', eq: 'Équipe de nuit' };
-const PAY = 4, TOO_LATE = 9, RENT6 = { chef: 20, srv: 15 };
+const PAY = 4 * K[6], TOO_LATE = 9, RENT6 = { chef: 20 * K[6], srv: 15 * K[6] };
 // Combien d'écritures par seconde le tableau accepte, selon le nombre de serveurs. Mêmes proportions que dans la mesure du cours.
 export const SRV = [1, 3, 5, 9], WRITES = { 1: 2.4, 3: 2.1, 5: 1.8, 9: 1.2 }, PATIENCE = [1, 4, 20];
 export const STEPS6 = [
@@ -18,7 +19,7 @@ export const STEPS6 = [
   { id: 'troupeau', k: ['dem', 'cpt'], done: s => s.has.filev && s.c6.t2 > 14 },
   { id: 'prix6', k: ['dem', 'cfg'], done: s => s.has.pret && s.c6.t2 > 14 },
   { id: 'pannes', k: ['dem', 'not', 'sig'], done: s => s.c6.rush?.won },
-  { id: 'fin6', k: ['dem', 'sig'], done: () => false },
+  { id: 'fin6', k: ['dem', 'sig'], done: s => s.ch === 7 },
 ];
 export const ITEMS6 = {
   second: { n: 'Un chef de secours', at: 'sanschef', wait: 'plusdechef', price: () => 600, max: s => s.has.second },
@@ -95,7 +96,7 @@ function served(s, j, k) {
   }
   if (j.m === 'dem') { const l = known6(s); if (!l.length) { again(s, j.o); N.end(j); return true; } const w = l[c.rr++ % l.length]; send(s, 'dem', k, w, { m: 'tra', o: j.o }); N.end(j); return true; }
   if (j.m === 'tra') { // l'ouvrier a fini
-    if (c.did.includes(j.o.id)) { count(s, 'double'); c.wl++; cost(s, 'rem', 5); N.out(s, j, 'En double'); return true; }
+    if (c.did.includes(j.o.id)) { count(s, 'double'); c.wl++; cost(s, 'rem', 5 * K[6]); N.out(s, j, 'En double'); return true; }
     c.did.push(j.o.id); if (c.did.length > 40) c.did.shift(); if (c.rush?.on) { send(s, 'not', k, 'zk', { m: 'not', o: j.o }); N.end(j); } else { win(s); N.out(s, j, '', true); } return true;
   }
   N.end(j); return true;
