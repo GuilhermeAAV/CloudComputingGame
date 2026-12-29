@@ -19,6 +19,7 @@ const P = {
   book: '<path d="M16 8c-3-2-7-3-11-3v20c4 0 8 1 11 3 3-2 7-3 11-3V5c-4 0-8 1-11 3zM16 8v20"/>',
   home: '<path d="M4 15L16 5l12 10M8 13v14h16V13M13 27v-7h6v7"/>',
   chart: '<path d="M5 5v22h22M10 20l5-6 4 3 7-9"/>',
+  crown: '<path d="M5 24.500h22M5.500 20.500L4 9l7 5 5-8 5 8 7-5-1.500 11.500z"/>',
   star: '<path d="M16 4l3.700 7.600 8.300 1.200-6 5.800 1.400 8.300L16 23l-7.400 3.900L10 18.600 4 12.800l8.300-1.200z" fill="currentColor"/>',
   money: '<rect x="3" y="8" width="26" height="16" rx="3"/><circle cx="16" cy="16" r="4"/><path d="M8 16h.01M24 16h.01"/>',
   clock: '<circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/>',

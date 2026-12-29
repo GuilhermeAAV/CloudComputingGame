@@ -229,7 +229,7 @@ function night(s, r, dt) {
   const c = s.c6, t0 = r.t; r.t += dt; const now = t => t0 < t && r.t >= t, chef = () => c.b.chef || 'ca', other = i => c.b.dn.findIndex((x, j) => x <= 0 && j !== c.b.lead && j >= i);
   if (now(6)) crash(s, chef(), 22); for (const t of [2, 14, 32, 37, 42, 47, 74]) if (now(t)) { c.slow = { k: chef(), t: 2.4 }; note(s, `${WHO[chef()]} répond lentement.`); }
   if (now(22)) fall(s, other(0) < 0 ? 0 : other(0), 24); if (now(25)) fall(s, other(0) < 0 ? 0 : other(0), 20); if (now(40)) crash(s, 'w1', 14); if (now(53)) crash(s, chef(), 22);
-  if (r.t < NIGHT_TIME) return; r.on = false; for (const o of c.att) if (s.t - o.t > 6) { r.lost++; r.n++; } r.rate = r.lost / Math.max(1, r.n) * 100; r.won = r.flap <= FLAP_MAX && r.rate <= LATE_MAX;
+  if (r.t < NIGHT_TIME) return; r.on = false; /* la nuit est finie : plus rien à noter */ { const gone = new Set(c.jobs.filter(j => j.k === 'not').map(j => j.id)); c.jobs = c.jobs.filter(j => !gone.has(j.id)); for (const n of Object.values(c.nodes)) n.q = n.q.filter(id => !gone.has(id)); } for (const o of c.att) if (s.t - o.t > 6) { r.lost++; r.n++; } r.rate = r.lost / Math.max(1, r.n) * 100; r.won = r.flap <= FLAP_MAX && r.rate <= LATE_MAX;
   if (!r.won) { const k = r.rate > LATE_MAX ? 'nuitperdue' : 'nuitflap'; delete s.seen[k]; card(s, k); }
 }
 function story(s, T) {

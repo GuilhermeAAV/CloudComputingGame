@@ -11,7 +11,7 @@ import { CARDS2, GOALS2, NOTES2, SHOP2, STORY2 } from './content2.js';
 const GOALS1 = {
   premiere: { t: 'Envoie ta première course', d: 'Un client attend. Clique sur « Envoyer ».' },
   taxi2: { t: 'Achète un deuxième taxi', d: 'Continue les courses pour gagner de quoi le payer.' },
-  vingt: { t: 'Transporte 20 clients', d: 'Ceux qui attendent trop longtemps s’en vont.', n: s => [s.paid, 20] },
+  vingt: { t: 'Transporte 8 clients', d: 'Ceux qui attendent trop longtemps s’en vont.', n: s => [s.paid, 8] },
   serveur: { t: 'Achète un serveur', d: 'Cet ordinateur enverra les taxis à ta place.' },
   carte: { t: 'Accepte la carte bancaire', d: 'Installe le programme « Paiements » sur ton serveur : +25 % par course.' },
   panne: { t: 'Garde ton serveur en marche', d: 'Surveille-le. S’il s’arrête, redémarre-le.' },
@@ -168,3 +168,6 @@ export const GOALS = { ...GOALS1, ...GOALS2, ...GOALS3, ...GOALS4, ...GOALS5, ..
 export const STORY = [...tag(STORY1, 1), ...tag(STORY2, 2), ...tag(STORY3, 3), ...tag(STORY4, 4), ...tag(STORY5, 5), ...tag(STORY6, 6)], NOTES = [...tag(NOTES1, 1), ...tag(NOTES2, 2), ...tag(NOTES3, 3), ...tag(NOTES4, 4), ...tag(NOTES5, 5), ...tag(NOTES6, 6)];
 export const SHOP = [...tag(SHOP1, 1), ...tag(SHOP2, 2), ...tag(SHOP3, 3), ...tag(SHOP4, 4), ...tag(SHOP5, 5), ...tag(SHOP6, 6)];
 export const LATER = []; // les achats annoncés pour un chapitre à venir
+// Un « ? » ou un « » » ne doit jamais commencer une ligne : on colle la ponctuation au mot d’avant.
+const glue = o => { if (!o || typeof o !== 'object' || '_$litType$' in o) return; for (const k of Object.keys(o)) if (typeof o[k] === 'string') o[k] = o[k].replace(/ (?=[?!:;»](?:[\s.,)…]|$))/g, '\u00a0').replace(/« /g, '«\u00a0'); else glue(o[k]); };
+[GOALS, CARDS, STORY, NOTES, SHOP].forEach(glue);

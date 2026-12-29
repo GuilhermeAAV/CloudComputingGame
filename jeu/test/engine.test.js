@@ -15,13 +15,20 @@ test('le chapitre se termine, avec des joueurs rapides ou lents', () => {
     const { s } = play({ seed, react }); assert.equal(E.STEPS[s.step].id, 'fin', `graine ${seed}`); assert.ok(s.t > 12 * 60 && s.t < 40 * 60, `durée ${s.t / 60}`);
   }
 });
+test('le premier serveur arrive en 1 min 30 à 3 min, même en cliquant lentement', () => {
+  for (const react of [1.5, 3, 5, 8]) for (const seed of [1, 2, 3]) {
+    const s = E.newGame(seed); let c = 0; while (!s.has.server && s.t < 600) { E.tick(s, 0.05); if ((c += 0.05) < react) continue; c = 0; const w = E.waiting(s)[0]; if (w) E.send(s, w.id); if (!E.buy(s, 'server') && s.taxis.length < 2) E.buy(s, 'taxi'); }
+    assert.ok(s.t > 90 && s.t < 180, `${react} s par clic : ${Math.round(s.t)} s`);
+  }
+  assert.equal(GOALS.vingt.n({ paid: 0 })[1], E.FIRST);
+});
 test('l’argent ne passe jamais sous zéro et reste un nombre', () => { const s = at('sms', 3); for (let i = 0; i < 5; i++) E.buy(s, 'vm'); for (let i = 0; i < 4000; i++) { E.tick(s, 0.05); assert.ok(s.money >= 0 && Number.isFinite(s.money)); } });
 test('sans rien faire, la partie ne se bloque pas', () => { const s = E.newGame(9); run(s, 400); assert.ok(s.lost > 0); const r = E.waiting(s)[0]; assert.ok(r && E.send(s, r.id)); run(s, 20); assert.equal(s.paid, 1); });
 test('un seul système : la fuite arrête aussi les courses', () => { const s = at('panne'); leak(s); assert.equal(E.alive(s, 'courses').length, 0); assert.ok(s.seen.crash1); });
 test('système en panne : on peut encore envoyer les taxis à la main', () => { const s = at('panne'); leak(s); run(s, 8); const r = E.waiting(s)[0]; assert.ok(r); s.taxis[0].ride = null; assert.ok(E.send(s, r.id)); });
 test('avec des VM : les courses continuent', () => { const s = at('cloud'); leak(s); assert.equal(E.alive(s, 'pay').length, 0); assert.ok(E.alive(s, 'courses').length > 0); assert.ok(s.seen.crash2); });
 test('conteneurs sans limite : le voisin tombe aussi ; avec limite : non', () => {
-  const s = at('ranger'), p = E.hosts(s, 'pay')[0]; assert.ok(E.addSvc(s, p.id, 'sms')); run(s, 3); leak(s); assert.equal(p.up, false);
+  const s = at('ranger'), p = E.hosts(s, 'pay')[0]; if (!p.up) { E.restart(s, p.id); run(s, 8); } assert.ok(E.addSvc(s, p.id, 'sms')); run(s, 3); leak(s); assert.equal(p.up, false);
   const u = at('dockerfile'), q = E.hosts(u, 'pay')[0]; run(u, 8); E.restart(u, q.id); run(u, 8); leak(u); assert.equal(q.up, true); assert.equal(q.svcs.find(v => v.k === 'pay').up, false); assert.ok(q.svcs.find(v => v.k !== 'pay').up);
 });
 test('relancer avant la panne compte aussi', () => { const s = at('panne'); s.leak = { t: 0, m: null, p: 0 }; run(s, 5); assert.ok(E.reboot(s, s.leak.m)); run(s, 9); assert.ok(s.step > E.stepIndex('panne')); });

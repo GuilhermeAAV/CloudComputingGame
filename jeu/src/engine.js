@@ -35,14 +35,15 @@ export const ORCH = {
   k8s: { n: 'Kubernetes', price: 1600 },
 };
 export const MAX_TAXIS = 12, MAX_ENGINE = 5, MAX_VMS = 8, OS_RAM = 1, MATCH_TIME = 75;
+export const FIRST = 8; // clients à la main avant le premier serveur : assez pour sentir qu’on ne suit plus, pas plus
 const TRAVEL = 1.15, QMAX = 8, LEAK_TIME = 11;
 
 const ITEMS1 = {
   taxi: { n: 'Taxi', from: 1, price: s => Math.round(90 * 1.25 ** (s.taxis.length - 1) / 5) * 5, max: s => s.taxis.length >= MAX_TAXIS },
   engine: { n: 'Moteur', from: 2, price: s => Math.round(80 * 1.8 ** s.engine / 5) * 5, max: s => s.engine >= MAX_ENGINE },
-  server: { n: 'Serveur', from: 3, price: () => 450, max: s => s.has.server },
-  pay: { n: 'Paiement par carte', from: 4, price: () => 250, max: s => s.has.pay, place: 'machine' },
-  hv: { n: 'Hyperviseur', from: 6, price: () => 500, max: s => s.has.hv, place: 'machine' },
+  server: { n: 'Serveur', from: 3, price: () => 150, max: s => s.has.server },
+  pay: { n: 'Paiement par carte', from: 4, price: () => 100, max: s => s.has.pay, place: 'machine' },
+  hv: { n: 'Hyperviseur', from: 6, price: () => 250, max: s => s.has.hv, place: 'machine' },
   cloud: { n: 'Compte cloud', from: 8, price: () => 300, max: s => s.has.cloud },
   vm: { n: 'Louer une VM', from: 9, price: () => 0, max: s => s.machines.length >= MAX_VMS, place: 'vm' },
   image: { n: 'Image de VM', from: 10, price: () => 250, max: s => s.has.image, place: 'machine' },
@@ -57,7 +58,7 @@ const payMachine = s => s.machines.find(m => m.svcs.some(v => v.k === 'pay'));
 const STEPS1 = [
   { id: 'premiere', rate: 0.1, done: s => s.paid >= 1 },
   { id: 'taxi2', rate: 0.17, done: s => s.taxis.length >= 2 },
-  { id: 'vingt', rate: 0.25, done: s => s.paid >= 20 },
+  { id: 'vingt', rate: 0.28, done: s => s.paid >= FIRST },
   { id: 'serveur', rate: 0.32, done: s => s.has.server },
   { id: 'carte', rate: 0.34, done: s => s.has.pay },
   { id: 'panne', rate: 0.36, done: s => s.seen.crash1 && s.machines.every(m => m.up) },
@@ -85,7 +86,7 @@ export const part = i => PARTS.find(p => i <= p.z);
 
 export function newGame(seed = (Math.random() * 1e9) | 0) {
   const s = {
-    v: 1, seed, t: 0, money: 30, rep: 3.5, paid: 0, lost: 0, step: 0, nid: 1, next: 0.5,
+    v: 1, seed, t: 0, money: 60, rep: 3.5, paid: 0, lost: 0, step: 0, nid: 1, next: 0.5,
     taxis: [], engine: 0, req: [], tasks: [], recent: [], pops: [], machines: [], rr: {},
     has: {}, gen: 0, orch: null, want: { courses: 2, pay: 1, sms: 1 },
     leak: { t: 1e9, m: null, p: 0 }, fail: null, match: null, seen: {}, cards: ['bienvenue'], log: [],
