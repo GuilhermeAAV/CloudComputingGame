@@ -4,7 +4,7 @@ Un jeu dans le navigateur pour apprendre le cloud computing : tu gères une soci
 
 ## Jouer
 
-Télécharge le projet, puis ouvre `jeu/dist/index.html` d'un double-clic. Il n'y a rien à installer.
+Télécharge le projet, puis ouvre `jeu/dist/index.html` d'un double-clic ou `open jeu/dist/index.html` dans le terminal. Il n'y a rien à installer.
 
 La partie est enregistrée dans ton navigateur.
 
